@@ -1,0 +1,46 @@
+name: DevOps Challenge Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Create Kind Cluster
+      uses: helm/kind-action@v1.10.0
+      with:
+        cluster_name: devops-challenge
+
+    - name: Build Docker Image
+      run: |
+        docker build -t devops-backend:latest ./app
+
+    - name: Load Image Into Kind
+      run: |
+        kind load docker-image devops-backend:latest --name devops-challenge
+
+    - name: Deploy Redis
+      run: |
+        kubectl apply -f k8s/redis.yaml
+
+    - name: Deploy Backend
+      run: |
+        kubectl apply -f k8s/backend.yaml
+
+    - name: Wait For Rollout
+      run: |
+        kubectl rollout status deployment/redis --timeout=120s
+        kubectl rollout status deployment/backend --timeout=120s
+
+    - name: Show Cluster State
+      run: |
+        kubectl get deployments
+        kubectl get pods
+        kubectl get svc
