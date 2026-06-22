@@ -25,7 +25,7 @@ def root():
         count = redis_client.get("visitor_count")
 
         return {
-            "message": "DevOps Challenge Running",
+            "message": "Pipeline automatically working or not ",
             "visitor_count": count
         }
     except Exception:
